@@ -3,7 +3,9 @@ import type { User } from 'firebase/auth';
 import * as XLSX from 'xlsx';
 import {
   CheckCircle2,
+  Copy,
   Download,
+  ExternalLink,
   Lock,
   LogOut,
   MessageSquarePlus,
@@ -11,6 +13,7 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
+import firebaseConfig from '../../firebase-applet-config.json';
 import {
   ADMIN_EMAIL,
   OperationType,
@@ -33,6 +36,8 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
   const [records, setRecords] = useState<StoredExamRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [isUnauthorizedDomain, setIsUnauthorizedDomain] = useState(false);
+  const [copiedDomain, setCopiedDomain] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [classFilter, setClassFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'TUNTAS' | 'BELUM_TUNTAS'>('ALL');
@@ -42,6 +47,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const isAdmin = isAuthorizedAdminUser(user);
+  const currentHostname = typeof window !== 'undefined' ? window.location.hostname : '';
 
   useEffect(() => {
     if (!authReady || !isAdmin) {
@@ -100,12 +106,34 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
 
   const handleGoogleLogin = async () => {
     setAuthError('');
+    setIsUnauthorizedDomain(false);
     try {
       await signInAdminWithGoogle();
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'Gagal masuk dengan akun Google.',
-      );
+      const msg = err instanceof Error ? err.message : 'Gagal masuk dengan akun Google.';
+      if (msg.includes('auth/unauthorized-domain')) {
+        setIsUnauthorizedDomain(true);
+        setAuthError(
+          `Domain aplikasi (${currentHostname}) belum terdaftar di Authorized Domains Firebase Authentication.`,
+        );
+      } else if (msg.includes('auth/popup-blocked')) {
+        setAuthError('Popup login diblokir oleh browser. Izinkan popup untuk situs ini lalu coba lagi.');
+      } else if (msg.includes('auth/popup-closed-by-user')) {
+        setAuthError('Jendela login Google ditutup sebelum selesai.');
+      } else {
+        setAuthError(msg);
+      }
+    }
+  };
+
+  const handleCopyHostname = async () => {
+    if (!currentHostname || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(currentHostname);
+      setCopiedDomain(true);
+      window.setTimeout(() => setCopiedDomain(false), 2000);
+    } catch {
+      // Ignore clipboard error
     }
   };
 
@@ -198,9 +226,39 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
             </p>
           </div>
           {authError && (
-            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
-              {authError}
-            </p>
+            <div className="text-left text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3.5 space-y-2.5">
+              <p className="font-medium leading-relaxed">{authError}</p>
+              {isUnauthorizedDomain && currentHostname && (
+                <div className="space-y-2 pt-1 border-t border-rose-200">
+                  <p className="text-rose-700 leading-relaxed">
+                    Tambahkan domain berikut ke{' '}
+                    <strong>Firebase Console → Authentication → Settings → Authorized domains</strong>:
+                  </p>
+                  <div className="flex items-center gap-2 bg-white border border-rose-200 rounded-lg px-2.5 py-1.5">
+                    <code className="text-[11px] font-mono text-slate-900 truncate flex-1">
+                      {currentHostname}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyHostname()}
+                      className="px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 rounded inline-flex items-center gap-1 shrink-0"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>{copiedDomain ? 'Tersalin' : 'Salin'}</span>
+                    </button>
+                  </div>
+                  <a
+                    href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 hover:underline"
+                  >
+                    <span>Buka Pengaturan Auth Firebase Console</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+            </div>
           )}
           <button
             type="button"
