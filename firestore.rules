@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 8 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == 'pujirahmat80@guru.smp.belajar.id' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Validation Blueprint: ExamResult
+    function isValidExamResult(data) {
+      return data.keys().hasAll([
+          'studentName', 'studentClass', 'absentNumber',
+          'score', 'correctCount', 'totalQuestions',
+          'pgCorrect', 'pgkCorrect', 'bsCorrect',
+          'passed', 'status', 'attemptNumber',
+          'durationSeconds', 'submittedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'studentName', 'studentClass', 'absentNumber',
+          'score', 'correctCount', 'totalQuestions',
+          'pgCorrect', 'pgkCorrect', 'bsCorrect',
+          'passed', 'status', 'attemptNumber',
+          'durationSeconds', 'submittedAt'
+        ]) &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+        data.studentClass is string && data.studentClass.size() >= 1 && data.studentClass.size() <= 30 &&
+        data.absentNumber is string && data.absentNumber.size() >= 1 && data.absentNumber.size() <= 10 &&
+        data.absentNumber.matches('^[0-9]{1,3}$') &&
+        (data.score is int || data.score is float) && data.score >= 0 && data.score <= 100 &&
+        data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 40 &&
+        data.totalQuestions is int && data.totalQuestions == 40 &&
+        data.pgCorrect is int && data.pgCorrect >= 0 && data.pgCorrect <= 25 &&
+        data.pgkCorrect is int && data.pgkCorrect >= 0 && data.pgkCorrect <= 10 &&
+        data.bsCorrect is int && data.bsCorrect >= 0 && data.bsCorrect <= 5 &&
+        data.passed is bool &&
+        data.status is string && data.status.size() <= 20 &&
+        (
+          (data.score >= 80 && data.passed == true && data.status == 'TUNTAS') ||
+          (data.score < 80 && data.passed == false && data.status == 'BELUM_TUNTAS')
+        ) &&
+        data.attemptNumber is int && data.attemptNumber >= 1 && data.attemptNumber <= 100 &&
+        data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+        data.submittedAt == request.time;
+    }
+
+    // Validation Blueprint: ExamNotification (non-PII real-time status)
+    function isValidExamNotification(data, resultId) {
+      return data.keys().hasAll([
+          'resultId', 'score', 'passed', 'status', 'message', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'resultId', 'score', 'passed', 'status', 'message', 'teacherNote', 'createdAt', 'updatedAt'
+        ]) &&
+        data.resultId is string && data.resultId == resultId &&
+        data.resultId.size() >= 8 && data.resultId.size() <= 128 &&
+        (data.score is int || data.score is float) && data.score >= 0 && data.score <= 100 &&
+        data.passed is bool &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['TUNTAS', 'BELUM_TUNTAS'] &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 250 &&
+        (!('teacherNote' in data) || (data.teacherNote is string && data.teacherNote.size() <= 250)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Collection: exam_results
+    match /exam_results/{resultId} {
+      allow create: if isValidId(resultId) && isValidExamResult(incoming());
+      allow get: if isValidId(resultId) && isAdmin();
+      allow list: if isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(resultId) && isAdmin();
+    }
+
+    // Collection: exam_notifications (atomically linked to exam_results, non-PII)
+    match /exam_notifications/{resultId} {
+      allow create: if isValidId(resultId) &&
+        isValidExamNotification(incoming(), resultId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/exam_results/$(resultId));
+      allow get: if isValidId(resultId);
+      allow list: if isAdmin();
+      allow update: if isValidId(resultId) &&
+        isAdmin() &&
+        isValidExamNotification(incoming(), resultId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['teacherNote', 'updatedAt']) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().resultId == existing().resultId &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(resultId) && isAdmin();
+    }
+
+    // Collection: admins
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Connection check path
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

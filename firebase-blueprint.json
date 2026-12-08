@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Hasil pengerjaan ujian remidial ASAS I PAI Kelas VIII oleh siswa.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "description": "Nama lengkap siswa",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "studentClass": {
+          "type": "string",
+          "description": "Kelas siswa (mis. VIII A)",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "absentNumber": {
+          "type": "string",
+          "description": "Nomor absen siswa",
+          "minLength": 1,
+          "maxLength": 10,
+          "pattern": "^[0-9]{1,3}$"
+        },
+        "score": {
+          "type": "number",
+          "description": "Nilai akhir skala 0-100"
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Jumlah soal benar dari total 40 soal"
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total jumlah soal (40)"
+        },
+        "pgCorrect": {
+          "type": "integer",
+          "description": "Jumlah soal Pilihan Ganda yang benar (0-25)"
+        },
+        "pgkCorrect": {
+          "type": "integer",
+          "description": "Jumlah soal Pilihan Ganda Kompleks yang benar (0-10)"
+        },
+        "bsCorrect": {
+          "type": "integer",
+          "description": "Jumlah soal Benar/Salah yang benar (0-5)"
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "Status ketuntasan (true jika nilai >= 80)"
+        },
+        "status": {
+          "type": "string",
+          "description": "Label ketuntasan",
+          "enum": ["TUNTAS", "BELUM_TUNTAS"],
+          "maxLength": 20
+        },
+        "attemptNumber": {
+          "type": "integer",
+          "description": "Percobaan ke-n siswa"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Durasi pengerjaan dalam detik"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server saat hasil ujian dikirim"
+        }
+      },
+      "required": [
+        "studentName",
+        "studentClass",
+        "absentNumber",
+        "score",
+        "correctCount",
+        "totalQuestions",
+        "pgCorrect",
+        "pgkCorrect",
+        "bsCorrect",
+        "passed",
+        "status",
+        "attemptNumber",
+        "durationSeconds",
+        "submittedAt"
+      ]
+    },
+    "ExamNotification": {
+      "title": "ExamNotification",
+      "description": "Status notifikasi real-time non-PII untuk mengonfirmasi hasil ujian siswa.",
+      "type": "object",
+      "properties": {
+        "resultId": {
+          "type": "string",
+          "description": "Referensi ID hasil ujian",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "score": {
+          "type": "number",
+          "description": "Nilai akhir skala 0-100"
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "Status ketuntasan"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["TUNTAS", "BELUM_TUNTAS"],
+          "maxLength": 20
+        },
+        "message": {
+          "type": "string",
+          "description": "Pesan hasil ketuntasan real-time",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "teacherNote": {
+          "type": "string",
+          "description": "Catatan tambahan real-time dari guru/admin",
+          "maxLength": 250
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan notifikasi"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan notifikasi"
+        }
+      },
+      "required": [
+        "resultId",
+        "score",
+        "passed",
+        "status",
+        "message",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Dokumen penanda hak akses admin guru.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 20
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/exam_results/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "Koleksi hasil ujian remidial siswa. Siswa dapat membuat dokumen baru dengan validasi ketat; hanya Admin terverifikasi yang dapat membaca daftar, memperbarui, atau menghapus riwayat."
+    },
+    "/exam_notifications/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamNotification" },
+      "description": "Notifikasi real-time non-PII yang terikat secara atomik dengan dokumen exam_results."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar pengguna admin yang berwenang mengakses dashboard guru."
+    }
+  }
+}

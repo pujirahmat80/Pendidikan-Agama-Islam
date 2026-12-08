@@ -1,0 +1,6 @@
+{
+  "name": "Remidial ASAS I PAI VIII - SMPN 1 Wonosari",
+  "description": "Aplikasi Ujian Remidial Pendidikan Agama Islam Kelas VIII SMP Negeri 1 Wonosari dengan pengacakan opsi, notifikasi real-time, dashboard admin, dan ekspor Excel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
