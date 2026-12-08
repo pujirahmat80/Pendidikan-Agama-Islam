@@ -23,3 +23,15 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+.exam-no-select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media print {
+  .exam-protected {
+    display: none !important;
+  }
+}

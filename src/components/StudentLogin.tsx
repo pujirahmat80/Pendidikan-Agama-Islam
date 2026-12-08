@@ -15,21 +15,15 @@ const CLASS_OPTIONS = [
   'VIII E',
   'VIII F',
   'VIII G',
-  'VIII H',
-  'Lainnya',
 ];
 
 export function StudentLogin({ onStartExam, initialStudent }: StudentLoginProps) {
   const [fullName, setFullName] = useState(initialStudent?.fullName ?? '');
   const [selectedClass, setSelectedClass] = useState(() => {
-    if (!initialStudent?.studentClass) return 'VIII A';
-    return CLASS_OPTIONS.includes(initialStudent.studentClass)
-      ? initialStudent.studentClass
-      : 'Lainnya';
-  });
-  const [customClass, setCustomClass] = useState(() => {
-    if (!initialStudent?.studentClass) return '';
-    return CLASS_OPTIONS.includes(initialStudent.studentClass) ? '' : initialStudent.studentClass;
+    if (initialStudent?.studentClass && CLASS_OPTIONS.includes(initialStudent.studentClass)) {
+      return initialStudent.studentClass;
+    }
+    return 'VIII A';
   });
   const [absentNumber, setAbsentNumber] = useState(initialStudent?.absentNumber ?? '');
   const [error, setError] = useState('');
@@ -37,8 +31,7 @@ export function StudentLogin({ onStartExam, initialStudent }: StudentLoginProps)
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const cleanName = fullName.trim();
-    const cleanClass =
-      selectedClass === 'Lainnya' ? customClass.trim() : selectedClass.trim();
+    const cleanClass = selectedClass.trim();
     const cleanAbsent = absentNumber.replace(/\D/g, '');
 
     if (cleanName.length < 2) {
@@ -216,27 +209,6 @@ export function StudentLogin({ onStartExam, initialStudent }: StudentLoginProps)
                 />
               </div>
             </div>
-
-            {selectedClass === 'Lainnya' && (
-              <div>
-                <label
-                  htmlFor="custom-class"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
-                >
-                  Nama Kelas Lainnya
-                </label>
-                <input
-                  id="custom-class"
-                  type="text"
-                  required
-                  maxLength={30}
-                  value={customClass}
-                  onChange={(e) => setCustomClass(e.target.value)}
-                  placeholder="Contoh: VIII I"
-                  className="w-full min-h-[46px] px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
-                />
-              </div>
-            )}
 
             {error && (
               <p
