@@ -117,7 +117,9 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
           `Domain aplikasi (${currentHostname}) belum terdaftar di Authorized Domains Firebase Authentication.`,
         );
       } else if (msg.includes('auth/popup-blocked')) {
-        setAuthError('Popup login diblokir oleh browser. Izinkan popup untuk situs ini lalu coba lagi.');
+        setAuthError(
+          'Popup login diblokir oleh browser. Izinkan popup untuk situs ini lalu coba lagi.',
+        );
       } else if (msg.includes('auth/popup-closed-by-user')) {
         setAuthError('Jendela login Google ditutup sebelum selesai.');
       } else {
@@ -204,7 +206,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
   if (!authReady) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-600">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
           Memeriksa sesi admin...
         </div>
       </div>
@@ -214,34 +216,36 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
   if (!user) {
     return (
       <div className="max-w-md mx-auto px-4 sm:px-6 py-12">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center mx-auto">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 flex items-center justify-center mx-auto">
             <Lock className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-xl font-bold text-slate-900">Dashboard Admin Guru</h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+              Dashboard Admin Guru
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               Masuk dengan akun Google guru ({ADMIN_EMAIL}) untuk melihat riwayat ujian secara
               real-time dan mengunduh rekap Excel.
             </p>
           </div>
           {authError && (
-            <div className="text-left text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3.5 space-y-2.5">
+            <div className="text-left text-xs text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-xl p-3.5 space-y-2.5">
               <p className="font-medium leading-relaxed">{authError}</p>
               {isUnauthorizedDomain && currentHostname && (
-                <div className="space-y-2 pt-1 border-t border-rose-200">
-                  <p className="text-rose-700 leading-relaxed">
+                <div className="space-y-2 pt-1 border-t border-rose-200 dark:border-rose-800">
+                  <p className="text-rose-700 dark:text-rose-200 leading-relaxed">
                     Tambahkan domain berikut ke{' '}
                     <strong>Firebase Console → Authentication → Settings → Authorized domains</strong>:
                   </p>
-                  <div className="flex items-center gap-2 bg-white border border-rose-200 rounded-lg px-2.5 py-1.5">
-                    <code className="text-[11px] font-mono text-slate-900 truncate flex-1">
+                  <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 rounded-lg px-2.5 py-1.5">
+                    <code className="text-[11px] font-mono text-slate-900 dark:text-slate-100 truncate flex-1">
                       {currentHostname}
                     </code>
                     <button
                       type="button"
                       onClick={() => void handleCopyHostname()}
-                      className="px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 rounded inline-flex items-center gap-1 shrink-0"
+                      className="px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded inline-flex items-center gap-1 shrink-0"
                     >
                       <Copy className="w-3 h-3" />
                       <span>{copiedDomain ? 'Tersalin' : 'Salin'}</span>
@@ -251,7 +255,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
                     href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-400 hover:underline"
                   >
                     <span>Buka Pengaturan Auth Firebase Console</span>
                     <ExternalLink className="w-3 h-3" />
@@ -263,7 +267,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="w-full min-h-[48px] px-5 py-3 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors"
+            className="w-full min-h-[48px] px-5 py-3 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 text-sm font-semibold rounded-xl transition-colors"
           >
             Masuk dengan Google (Admin)
           </button>
@@ -275,11 +279,13 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
   if (!isAdmin) {
     return (
       <div className="max-w-md mx-auto px-4 sm:px-6 py-12">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5 text-center">
-          <XCircle className="w-10 h-10 text-rose-700 mx-auto" />
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 text-center">
+          <XCircle className="w-10 h-10 text-rose-700 dark:text-rose-400 mx-auto" />
           <div className="space-y-1.5">
-            <h1 className="text-lg font-bold text-slate-900">Akses Admin Ditolak</h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              Akses Admin Ditolak
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               Akun <strong>{user.email}</strong> tidak memiliki izin admin. Silakan masuk
               menggunakan akun guru <strong>{ADMIN_EMAIL}</strong>.
             </p>
@@ -288,14 +294,14 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="w-full min-h-[44px] px-4 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl"
+              className="w-full min-h-[44px] px-4 py-2.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold rounded-xl"
             >
               Ganti Akun Google
             </button>
             <button
               type="button"
               onClick={() => void signOutAdmin()}
-              className="w-full min-h-[44px] px-4 py-2.5 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50"
+              className="w-full min-h-[44px] px-4 py-2.5 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               Keluar
             </button>
@@ -310,10 +316,10 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-emerald-700">
+          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
             Rekapitulasi Real-Time · {user.email}
           </p>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
             Dashboard Admin Remidial PAI VIII
           </h1>
         </div>
@@ -323,7 +329,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
             type="button"
             disabled={filteredRecords.length === 0}
             onClick={handleDownloadExcel}
-            className="min-h-[44px] px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white text-sm font-semibold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap"
+            className="min-h-[44px] px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-40 text-white text-sm font-semibold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
             <span>Unduh Excel (.xlsx)</span>
@@ -332,7 +338,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
           <button
             type="button"
             onClick={() => void signOutAdmin()}
-            className="min-h-[44px] px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap"
+            className="min-h-[44px] px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap"
           >
             <LogOut className="w-4 h-4" />
             <span>Keluar Admin</span>
@@ -342,34 +348,34 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
 
       {/* KPI Summary Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
-          <p className="text-xs text-slate-500">Total Riwayat Ujian</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Total Riwayat Ujian</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {stats.total}
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
-          <p className="text-xs text-slate-500">Tuntas (≥ 80)</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-emerald-700 mt-1">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Tuntas (≥ 80)</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400 mt-1">
             {stats.passedCount}
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
-          <p className="text-xs text-slate-500">Belum Tuntas (&lt; 80)</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-rose-700 mt-1">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Belum Tuntas (&lt; 80)</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-rose-700 dark:text-rose-400 mt-1">
             {stats.failedCount}
           </p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
-          <p className="text-xs text-slate-500">Rata-Rata Nilai</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Rata-Rata Nilai</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {stats.avgScore}
           </p>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -377,7 +383,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari nama siswa atau no absen..."
-            className="w-full min-h-[42px] pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            className="w-full min-h-[42px] pl-10 pr-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-600"
           />
         </div>
 
@@ -386,7 +392,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
             aria-label="Filter Kelas"
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
-            className="min-h-[42px] px-3 py-2 border border-slate-200 rounded-xl text-sm text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            className="min-h-[42px] px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
           >
             <option value="ALL">Semua Kelas</option>
             {uniqueClasses.map((cls) => (
@@ -396,14 +402,14 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
             ))}
           </select>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === 'ALL'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Semua
@@ -413,8 +419,8 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
               onClick={() => setStatusFilter('TUNTAS')}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === 'TUNTAS'
-                  ? 'bg-white text-emerald-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Tuntas
@@ -424,8 +430,8 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
               onClick={() => setStatusFilter('BELUM_TUNTAS')}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === 'BELUM_TUNTAS'
-                  ? 'bg-white text-rose-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-400 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Belum Tuntas
@@ -435,19 +441,19 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
       </div>
 
       {/* Data Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
         {loading ? (
           <div className="p-8 space-y-3">
             {[1, 2, 3, 4].map((row) => (
-              <div key={row} className="h-10 bg-slate-100 rounded-lg animate-pulse" />
+              <div key={row} className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
             ))}
           </div>
         ) : filteredRecords.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
               Belum ada riwayat pengerjaan ujian
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Data hasil ujian siswa akan langsung muncul di sini secara real-time setelah siswa
               mengirimkan jawaban.
             </p>
@@ -456,7 +462,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
                   <th className="py-3 px-4">No</th>
                   <th className="py-3 px-4">Nama Lengkap</th>
                   <th className="py-3 px-4">Kelas</th>
@@ -469,28 +475,35 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
                   <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                 {filteredRecords.map((rec, idx) => (
-                  <tr key={rec.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-3 px-4 font-mono text-xs text-slate-500 tabular-nums">
+                  <tr
+                    key={rec.id}
+                    className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                  >
+                    <td className="py-3 px-4 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       {idx + 1}
                     </td>
-                    <td className="py-3 px-4 font-medium text-slate-900">{rec.studentName}</td>
-                    <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                    <td className="py-3 px-4 font-medium text-slate-900 dark:text-slate-100">
+                      {rec.studentName}
+                    </td>
+                    <td className="py-3 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {rec.studentClass}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
                       {rec.absentNumber}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600 dark:text-slate-400">
                       {rec.attemptNumber}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
                       {rec.correctCount}/40
                     </td>
                     <td
                       className={`py-3 px-4 text-right font-mono font-bold tabular-nums ${
-                        rec.passed ? 'text-emerald-700' : 'text-rose-700'
+                        rec.passed
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       {rec.score}
@@ -498,7 +511,9 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span
                         className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                          rec.passed ? 'text-emerald-700' : 'text-rose-700'
+                          rec.passed
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-rose-700 dark:text-rose-400'
                         }`}
                       >
                         {rec.passed ? (
@@ -509,7 +524,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
                         {rec.passed ? 'TUNTAS' : 'BELUM TUNTAS'}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
                       {rec.submittedAt ? rec.submittedAt.toLocaleString('id-ID') : '-'}
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -521,7 +536,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
                             setNoteTarget(rec);
                             setNoteText('');
                           }}
-                          className="p-2 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
+                          className="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 rounded-lg transition-colors"
                         >
                           <MessageSquarePlus className="w-4 h-4" />
                         </button>
@@ -530,7 +545,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
                           title="Hapus riwayat"
                           disabled={deletingId === rec.id}
                           onClick={() => void handleDelete(rec.id)}
-                          className="p-2 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-40"
+                          className="p-2 text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 rounded-lg transition-colors disabled:opacity-40"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -546,13 +561,13 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
 
       {/* Modal: Send Real-Time Teacher Note */}
       {noteTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 Kirim Catatan Real-Time ke Siswa
               </h3>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                 Untuk: <strong>{noteTarget.studentName}</strong> ({noteTarget.studentClass} · Nilai{' '}
                 {noteTarget.score})
               </p>
@@ -563,13 +578,13 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
               placeholder="Contoh: Bagus, nilai sudah tuntas. Silakan lanjutkan materi berikutnya."
-              className="w-full p-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-600"
             />
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setNoteTarget(null)}
-                className="min-h-[42px] px-4 py-2 border border-slate-200 rounded-xl text-sm font-medium text-slate-700"
+                className="min-h-[42px] px-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200"
               >
                 Batal
               </button>
@@ -577,7 +592,7 @@ export function AdminDashboard({ user, authReady }: AdminDashboardProps) {
                 type="button"
                 disabled={savingNote || !noteText.trim()}
                 onClick={() => void handleSaveNote()}
-                className="min-h-[42px] px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-semibold disabled:opacity-50"
+                className="min-h-[42px] px-4 py-2 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold disabled:opacity-50"
               >
                 {savingNote ? 'Mengirim...' : 'Kirim Catatan'}
               </button>

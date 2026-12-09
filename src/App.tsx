@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { Bell, ShieldCheck } from 'lucide-react';
+import { Bell, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ExamResultView } from './components/ExamResultView';
@@ -41,6 +41,11 @@ export function AppContent() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof document === 'undefined') return false;
+    return document.documentElement.classList.contains('dark');
+  });
+
   const [browserNotifPermission, setBrowserNotifPermission] = useState<
     NotificationPermission | 'unsupported'
   >(() => {
@@ -49,6 +54,34 @@ export function AppContent() {
   });
 
   const activeNotifUnsubRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      try {
+        if (!localStorage.getItem('theme')) {
+          document.documentElement.classList.toggle('dark', e.matches);
+          setIsDark(e.matches);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    media.addEventListener('change', handleMediaChange);
+    return () => media.removeEventListener('change', handleMediaChange);
+  }, []);
+
+  const handleToggleTheme = () => {
+    const nextDark = !isDark;
+    document.documentElement.classList.toggle('dark', nextDark);
+    setIsDark(nextDark);
+    try {
+      localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = subscribeAuthState((authUser) => {
@@ -193,25 +226,25 @@ export function AppContent() {
     : undefined;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
       {/* 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
+      <header className="sticky top-0 z-30 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-8">
         <button
           type="button"
           onClick={() => setActiveTab('exam')}
-          className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+          className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
         >
           ASAS I PAI VIII
         </button>
 
-        <nav className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium text-slate-600">
+        <nav className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
           <button
             type="button"
             onClick={() => setActiveTab('exam')}
             className={`py-1 whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'exam'
-                ? 'text-emerald-700 font-semibold border-b-2 border-emerald-700'
-                : 'hover:text-slate-900'
+                ? 'text-emerald-700 dark:text-emerald-400 font-semibold border-b-2 border-emerald-700 dark:border-emerald-400'
+                : 'hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Ujian Siswa
@@ -224,8 +257,8 @@ export function AppContent() {
             }}
             className={`py-1 whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 ${
               activeTab === 'notifications'
-                ? 'text-emerald-700 font-semibold border-b-2 border-emerald-700'
-                : 'hover:text-slate-900'
+                ? 'text-emerald-700 dark:text-emerald-400 font-semibold border-b-2 border-emerald-700 dark:border-emerald-400'
+                : 'hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Bell className="w-3.5 h-3.5" />
@@ -236,8 +269,8 @@ export function AppContent() {
             onClick={() => setActiveTab('admin')}
             className={`py-1 whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 ${
               activeTab === 'admin'
-                ? 'text-emerald-700 font-semibold border-b-2 border-emerald-700'
-                : 'hover:text-slate-900'
+                ? 'text-emerald-700 dark:text-emerald-400 font-semibold border-b-2 border-emerald-700 dark:border-emerald-400'
+                : 'hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 hidden sm:inline" />
@@ -245,24 +278,36 @@ export function AppContent() {
           </button>
         </nav>
 
-        <div className="hidden sm:flex items-center shrink-0">
-          {student && examStage !== 'login' ? (
-            <button
-              type="button"
-              onClick={handleExitExam}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
-            >
-              Keluar Sesi
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setActiveTab(activeTab === 'admin' ? 'exam' : 'admin')}
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
-            >
-              {activeTab === 'admin' ? 'Ke Halaman Ujian' : 'Portal Admin'}
-            </button>
-          )}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode malam'}
+            title={isDark ? 'Mode Terang' : 'Mode Malam'}
+            className="min-w-[38px] min-h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition-colors"
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <div className="hidden sm:flex items-center shrink-0">
+            {student && examStage !== 'login' ? (
+              <button
+                type="button"
+                onClick={handleExitExam}
+                className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              >
+                Keluar Sesi
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActiveTab(activeTab === 'admin' ? 'exam' : 'admin')}
+                className="px-4 py-2 text-xs font-semibold text-white dark:text-slate-900 bg-slate-900 dark:bg-slate-100 rounded-xl hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0"
+              >
+                {activeTab === 'admin' ? 'Ke Halaman Ujian' : 'Portal Admin'}
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -316,7 +361,7 @@ export function AppContent() {
       </div>
 
       {examStage !== 'taking' && (
-        <footer className="border-t border-slate-200 bg-white px-4 sm:px-6 py-4 text-center text-xs text-slate-500">
+        <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-6 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
           SMP Negeri 1 Wonosari · Assesmen Sumatif Akhir Semester I Pendidikan Agama Islam Kelas
           VIII (2026/2027)
         </footer>
